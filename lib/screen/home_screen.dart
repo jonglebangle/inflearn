@@ -1,30 +1,39 @@
 import 'package:flutter/material.dart';
-import 'package:code_factory/const/colors.dart';
+import 'package:webview_flutter/webview_flutter.dart';
+
+final homeUrl = Uri.parse('https://blog.codefactory.ai');
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  /// 함수를 실행하고 함수를 실행한 대상을 반환하라. ..
+  /// final controller2 = WebviewController()..loadRequest();
+  /// 와
+  /// final controller2 = WebViewController();
+  /// controller2.loadRequest();
+  /// 는 같은 의미
+  WebViewController controller = WebViewController()..setJavaScriptMode(JavaScriptMode.unrestricted)..loadRequest(homeUrl);
+  HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Container(
-          color: Colors.red,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              32.0,
-              64.0,
-              16.0,
-              8.0,
-            ),
-            child: Container(
-              color: Colors.blue,
-              width: 50.0,
-              height: 50.0,
-            ),
+      appBar: AppBar(
+        backgroundColor: Colors.orange,
+        title: const Text('code Factory'),
+        centerTitle: true,
+        actions: [
+          IconButton(
+              onPressed: (){
+                controller.loadRequest(homeUrl);
+                print('pressed');
+              },
+              icon: Icon(
+                Icons.home,
+              ),
           ),
-        ),
-
+        ],
+      ),
+      body: WebViewWidget(
+        controller: controller,
       ),
     );
   }
