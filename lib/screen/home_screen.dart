@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'dart:async';
 
@@ -9,57 +10,122 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  Timer? timer;
-  PageController controller = PageController();
+  DateTime selectedDate = DateTime.now();
 
   @override
-  void initState(){
-    super.initState();
-    
-    timer = Timer.periodic(
-      Duration(seconds: 2),
-      (timer) {
-        int currentPage = controller.page!.toInt();
-        int nextPage = currentPage+1;
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.pink[100],
+      body: SafeArea(
+        top: true,
+        child: SizedBox(
+          width: MediaQuery.of(context).size.width,
+          child: Column(
+            children: [
+              _Top(selectedDate: selectedDate,
+                onPressed:onHeartPressed,
+              ),
+              _Bottom(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
-        if(nextPage>4){
-          nextPage = 0;
-        }
-
-        controller.animateToPage(
-          nextPage,
-          duration: Duration(milliseconds: 500),
-          curve: Curves.linear,
+  void onHeartPressed() {
+    showCupertinoDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return Align(
+          alignment: Alignment.center,
+          child: Container(
+            color: Colors.white,
+            height: 300.0,
+            child: CupertinoDatePicker(
+              mode: CupertinoDatePickerMode.date,
+              initialDateTime: selectedDate,
+              maximumDate: DateTime.now(),
+              onDateTimeChanged: (DateTime date) {
+                setState(() {
+                  selectedDate = date;
+                });
+              },
+              dateOrder: DatePickerDateOrder.ymd,
+            ),
+          ),
         );
       },
     );
   }
 
-  @override
-  void dispose(){
-    if(timer != null){
-      timer!.cancel();
-    }
+}
 
-    controller.dispose();
 
-    super.dispose();
-  }
+class _Top extends StatelessWidget {
+  final DateTime selectedDate;
+  final VoidCallback? onPressed;
+
+  const _Top({
+    required this.selectedDate,
+    required this.onPressed,
+    super.key});
+
+
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: PageView(
-        controller: controller,
-        children: [1,2,3,4,5]
-            .map(
-              (e) => Image.asset(
-                'asset/img/image_$e.jpeg',
-                fit: BoxFit.cover,
-          ),
-        ).toList(),
+    final now = DateTime.now();
+    final textTheme = Theme.of(context).textTheme;
+
+    return Expanded(
+      child: Container(
+        child: Column(
+          children: [
+            Text(
+              'U&I',
+              style: textTheme.displayLarge,
+            ),
+            Text(
+              '우리 처음 만난 날',
+              style: textTheme.bodyLarge,
+
+            ),
+            Text(
+              '${selectedDate.year}.${selectedDate.month}.${selectedDate.day}',
+              style: textTheme.bodyMedium,
+             ),
+            IconButton(
+              onPressed: onPressed,
+              iconSize: 60.0,
+              color: Colors.red,
+
+
+              icon: Icon(
+                Icons.favorite,
+              ),
+            ),
+            Text(
+              'D+${now.difference(selectedDate).inDays+1}',
+              style: textTheme.displayMedium,
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+class _Bottom extends StatelessWidget {
+  const _Bottom({super.key});
 
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        child: Image.asset('asset/img/middle_image.png'),
+      ),
+    );
+  }
+}
